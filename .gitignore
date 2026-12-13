@@ -1,0 +1,19 @@
+# Build output
+/target/
+**/*.rs.bk
+
+# Third-party data used as input or for checking: the JPL DE440 ephemeris
+# and NASA's Five Millennium Canon of eclipses. Uploaded separately; never
+# committed. See docs/THIRD_PARTY.md.
+/third_party/
+
+# Generated tables, reference outputs and reports
+/out/
+
+# Tooling
+node_modules/
+web/dist/
+.venv/
+__pycache__/
+.DS_Store
+*.log

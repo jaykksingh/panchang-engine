@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/pe-ephem",
+    "crates/pe-time",
+    "crates/pe-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/jaykksingh/panchang-engine"
+rust-version = "1.75"
+
+[workspace.dependencies]
+pe-ephem = { path = "crates/pe-ephem" }
+pe-time = { path = "crates/pe-time" }

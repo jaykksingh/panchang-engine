@@ -1,0 +1,10 @@
+[package]
+name = "pe-time"
+description = "Calendars, Julian days and time scales"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
