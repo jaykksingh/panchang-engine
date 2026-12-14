@@ -3,7 +3,7 @@
 version = 3
 
 [[package]]
-name = "pe-cli"
+name = "pe-astro"
 version = "0.1.0"
 dependencies = [
  "pe-ephem",
@@ -11,8 +11,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "pe-cli"
+version = "0.1.0"
+dependencies = [
+ "pe-astro",
+ "pe-ephem",
+ "pe-panchang",
+ "pe-time",
+]
+
+[[package]]
 name = "pe-ephem"
 version = "0.1.0"
+
+[[package]]
+name = "pe-panchang"
+version = "0.1.0"
+dependencies = [
+ "pe-astro",
+ "pe-ephem",
+ "pe-time",
+]
 
 [[package]]
 name = "pe-time"

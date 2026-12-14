@@ -203,10 +203,50 @@ pub fn tai_minus_utc(jd_utc: f64) -> Option<f64> {
         .map(|(_, offset)| *offset)
 }
 
-/// Delta T = TT - UT1 in seconds for a decimal year, from the
-/// Espenak-Meeus polynomials. Outside 1600-2400 it falls back to the
-/// long-term parabola -20 + 32 u^2, u = (year - 1820) / 100.
+/// Delta T = TT - UT1 in seconds at 1 January of each year 1972-2026,
+/// rounded to 0.01 s. These are the observed values from the IERS Earth
+/// orientation series as published by USNO (public data); 2025 and 2026
+/// are the IERS predictions at the time of writing.
+const DELTA_T_OBSERVED: [f64; 55] = [
+    42.14, 43.37, 44.48, 45.48, 46.46, 47.52, 48.53, 49.59, 50.54, 51.38, 52.17, 52.96, 53.79,
+    54.34, 54.87, 55.32, 55.82, 56.30, 56.86, 57.57, 58.31, 59.12, 59.98, 60.79, 61.63, 62.30,
+    62.97, 63.47, 63.83, 64.09, 64.30, 64.47, 64.57, 64.69, 64.85, 65.15, 65.46, 65.78, 66.07,
+    66.32, 66.60, 66.91, 67.28, 67.64, 68.10, 68.59, 68.97, 69.22, 69.36, 69.36, 69.29, 69.20,
+    69.18, 69.14, 69.11,
+];
+const DELTA_T_FIRST_YEAR: f64 = 1972.0;
+
+/// Delta T = TT - UT1 in seconds for a decimal year.
+///
+/// 1972-2026: linear interpolation in the observed table above (the
+/// error is a few hundredths of a second). 2026-2050: the last value plus
+/// 0.1 s a year, a guess, because Earth's rotation cannot be predicted
+/// that far; expect errors of a few tenths of a second. After 2050 the
+/// Espenak-Meeus polynomials (see [`delta_t_model`]) shifted to join, and
+/// the long-term parabola outside 1600-2400. Before 1972 the polynomials
+/// alone: tens of seconds before 1900 and a few seconds around 1950.
 pub fn delta_t(year: f64) -> f64 {
+    let last = DELTA_T_FIRST_YEAR + (DELTA_T_OBSERVED.len() - 1) as f64;
+    let end = DELTA_T_OBSERVED[DELTA_T_OBSERVED.len() - 1];
+    if (DELTA_T_FIRST_YEAR..=last).contains(&year) {
+        let x = year - DELTA_T_FIRST_YEAR;
+        let i = (x.floor() as usize).min(DELTA_T_OBSERVED.len() - 2);
+        let f = x - i as f64;
+        return DELTA_T_OBSERVED[i] * (1.0 - f) + DELTA_T_OBSERVED[i + 1] * f;
+    }
+    if year > last && year < 2050.0 {
+        return end + 0.1 * (year - last);
+    }
+    if year >= 2050.0 {
+        let join = end + 0.1 * (2050.0 - last) - delta_t_model(2050.0);
+        return delta_t_model(year) + join;
+    }
+    delta_t_model(year)
+}
+
+/// Delta T from the Espenak-Meeus polynomials alone. Outside 1600-2400 it
+/// falls back to the long-term parabola -20 + 32 u^2, u = (year - 1820) / 100.
+pub fn delta_t_model(year: f64) -> f64 {
     let y = year;
     if !(1600.0..2400.0).contains(&y) {
         let u = (y - 1820.0) / 100.0;
@@ -274,6 +314,15 @@ pub fn utc_to_tt(jd_utc: f64) -> f64 {
         None => delta_t(decimal_year(jd_utc)),
     };
     jd_utc + seconds / SECONDS_PER_DAY
+}
+
+/// UT1 - UTC in seconds at a UTC Julian day, from TAI - UTC and Delta T:
+/// UT1 = TT - Delta T. Zero before 1972 (UTC is treated as UT1 there).
+pub fn ut1_minus_utc(jd_utc: f64) -> f64 {
+    match tai_minus_utc(jd_utc) {
+        Some(leap) => leap + TT_MINUS_TAI - delta_t(decimal_year(jd_utc)),
+        None => 0.0,
+    }
 }
 
 /// TDB - TT in seconds at a TT Julian day: the two leading terms of the
@@ -379,7 +428,7 @@ mod tests {
             (1900.0, -2.8, 1.0),
             (1950.0, 29.1, 1.0),
             (2000.0, 63.9, 1.0),
-            (2026.0, 69.1, 7.0),
+            (2026.0, 69.1, 0.1),
         ];
         for (year, expected, tolerance) in cases {
             let dt = delta_t(year);
@@ -388,6 +437,20 @@ mod tests {
         // Continuous across the 2150 join and the 2400 fallback.
         assert!((delta_t(2149.999) - delta_t(2150.0)).abs() < 0.01);
         assert!(delta_t(2400.0) > 600.0);
+    }
+
+    #[test]
+    fn delta_t_is_continuous_and_ut1_is_close_to_utc() {
+        for year in [2000.0, 2026.0, 2049.999, 2050.0, 2149.999, 2150.0] {
+            assert!(
+                (delta_t(year - 1e-6) - delta_t(year + 1e-6)).abs() < 0.01,
+                "{year}"
+            );
+        }
+        // |UT1 - UTC| stays under 0.9 s in the table years.
+        let jd = julian_day(&DateTime::date(2026, 12, 15), Calendar::Gregorian);
+        assert!(ut1_minus_utc(jd).abs() < 0.9);
+        assert_eq!(ut1_minus_utc(2_440_000.5), 0.0);
     }
 
     #[test]

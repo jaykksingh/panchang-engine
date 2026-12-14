@@ -1,0 +1,13 @@
+[package]
+name = "pe-panchang"
+description = "Day panchang: rise and set, tithi, nakshatra, yoga, karana, lunar month"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+pe-ephem.workspace = true
+pe-time.workspace = true
+pe-astro.workspace = true

@@ -3,6 +3,8 @@ resolver = "2"
 members = [
     "crates/pe-ephem",
     "crates/pe-time",
+    "crates/pe-astro",
+    "crates/pe-panchang",
     "crates/pe-cli",
 ]
 
@@ -16,3 +18,5 @@ rust-version = "1.75"
 [workspace.dependencies]
 pe-ephem = { path = "crates/pe-ephem" }
 pe-time = { path = "crates/pe-time" }
+pe-astro = { path = "crates/pe-astro" }
+pe-panchang = { path = "crates/pe-panchang" }
