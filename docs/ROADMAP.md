@@ -24,6 +24,9 @@ Scope: take what exists to the stated accuracy, and prove it.
 - A sunrise and sunset checker over 50 cities.
 - A brute-force checker for element ends that does not share code or
   formulas with the engine, including the ayanamsa.
+- Sankrantis.
+- Then, as far as time allows: eclipses against NASA's Five Millennium
+  Canon (lunar first, then solar), compared in TD.
 
 Done when:
 
@@ -31,5 +34,10 @@ Done when:
    the full DE440 file.
 2. Apparent places of the Sun and Moon match Skyfield within 0.01 arcsecond.
 3. Sunrise and sunset match Skyfield within 1 s at 50 cities.
-4. Tithi, nakshatra, yoga and karana ends fall within 1 s of the
-   brute-force checker.
+4. Tithi, nakshatra, yoga and karana ends, and sankrantis, fall within 1 s
+   of the brute-force checker.
+5. (Started) Every eclipse 1600-2400 in the canon is found, with greatest
+   eclipse within 10 s.
+
+The gates are passed in order: nothing moves on until the gate before it
+passes.
